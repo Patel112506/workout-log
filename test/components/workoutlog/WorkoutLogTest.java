@@ -1,301 +1,591 @@
 package components.workoutlog;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.assertEquals;
 
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 /**
- * JUnit tests for the secondary methods and common methods (toString, equals,
- * hashCode) in {@code WorkoutLogSecondary}.
+ * JUnit test fixture for the secondary methods and the common methods
+ * (toString, equals, hashCode) in {@code WorkoutLogSecondary}, tested through
+ * {@code WorkoutLog1L}. Follows the same test fixture pattern as MapTest from
+ * Project 3: build a test log and a reference log with createFromArgs, make
+ * one method call, then compare with assertEquals.
  *
  * @author Alok Patel
  */
 public class WorkoutLogTest {
 
     /**
-     * Makes a log with squat = 15, bench press = 26, and pull up = 18.
+     * Invokes the {@code WorkoutLog1L} constructor for the implementation
+     * under test and returns the result.
      *
-     * @return a sample workout log
+     * @return the new log
+     * @ensures constructorTest = {}
      */
-    private static WorkoutLog sampleLog() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 15);
-        log.logSet("bench press", 26);
-        log.logSet("pull up", 18);
+    private WorkoutLog constructorTest() {
+        return new WorkoutLog1L();
+    }
+
+    /**
+     * Invokes the constructor for the reference log and returns the result.
+     * {@code WorkoutLog1L} is the only implementation, so the reference log is
+     * also a {@code WorkoutLog1L} that is only ever built with logSet.
+     *
+     * @return the new log
+     * @ensures constructorRef = {}
+     */
+    private WorkoutLog constructorRef() {
+        return new WorkoutLog1L();
+    }
+
+    /**
+     * Creates and returns a {@code WorkoutLog} of the implementation under
+     * test type with the given entries.
+     *
+     * @param args
+     *            the (exercise, reps) pairs for the log, with the reps written
+     *            as a String (for example "squat", "15")
+     * @return the constructed log
+     * @requires <pre>
+     * [args.length is even]  and
+     * [the exercise entries in args are unique]  and
+     * [every reps entry in args is a positive integer]
+     * </pre>
+     * @ensures createFromArgsTest = [pairs in args]
+     */
+    private WorkoutLog createFromArgsTest(String... args) {
+        assert args.length % 2 == 0 : "Violation of: args.length is even";
+        WorkoutLog log = this.constructorTest();
+        for (int i = 0; i < args.length; i += 2) {
+            assert !log.hasExercise(args[i]) : ""
+                    + "Violation of: the exercise entries in args are unique";
+            log.logSet(args[i], Integer.parseInt(args[i + 1]));
+        }
         return log;
     }
 
-    // repsFor
-
-    @Test
-    public void testRepsForOnlyExercise() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 5);
-        WorkoutLog expected = new WorkoutLog1L();
-        expected.logSet("squat", 5);
-
-        assertEquals(5, log.repsFor("squat"));
-        assertEquals(expected, log);
+    /**
+     * Creates and returns a {@code WorkoutLog} of the reference type with the
+     * given entries.
+     *
+     * @param args
+     *            the (exercise, reps) pairs for the log, with the reps written
+     *            as a String (for example "squat", "15")
+     * @return the constructed log
+     * @requires <pre>
+     * [args.length is even]  and
+     * [the exercise entries in args are unique]  and
+     * [every reps entry in args is a positive integer]
+     * </pre>
+     * @ensures createFromArgsRef = [pairs in args]
+     */
+    private WorkoutLog createFromArgsRef(String... args) {
+        assert args.length % 2 == 0 : "Violation of: args.length is even";
+        WorkoutLog log = this.constructorRef();
+        for (int i = 0; i < args.length; i += 2) {
+            assert !log.hasExercise(args[i]) : ""
+                    + "Violation of: the exercise entries in args are unique";
+            log.logSet(args[i], Integer.parseInt(args[i + 1]));
+        }
+        return log;
     }
 
-    @Test
-    public void testRepsForManyExercises() {
-        WorkoutLog log = sampleLog();
+    /*
+     * repsFor test cases.
+     */
 
-        assertEquals(26, log.repsFor("bench press"));
-        assertEquals(sampleLog(), log);
+    /**
+     * Boundary case: repsFor on a log with one exercise.
+     */
+    @Test
+    public final void testRepsForOnLogWithOneExercise() {
+        final int expectedReps = 5;
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "5");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "5");
+
+        int reps = actualLog.repsFor("squat");
+
+        assertEquals(expectedReps, reps);
+        assertEquals(expectedLog, actualLog);
     }
 
-    // totalReps
-
+    /**
+     * Regular case: repsFor on a log with many exercises.
+     */
     @Test
-    public void testTotalRepsEmpty() {
-        WorkoutLog log = new WorkoutLog1L();
+    public final void testRepsForOnLogWithManyExercises() {
+        final int expectedReps = 26;
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "26", "pull up", "18");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "bench press", "26", "pull up", "18");
 
-        assertEquals(0, log.totalReps());
-        assertEquals(0, log.size());
+        int reps = actualLog.repsFor("bench press");
+
+        assertEquals(expectedReps, reps);
+        assertEquals(expectedLog, actualLog);
     }
 
+    /**
+     * Challenging case: repsFor "Squat" when "squat" is also in the log.
+     */
     @Test
-    public void testTotalRepsOneExercise() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 5);
-        log.logSet("squat", 5);
+    public final void testRepsForNamesDifferOnlyByCase() {
+        final int expectedReps = 8;
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "5", "Squat",
+                "8");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "5", "Squat",
+                "8");
 
-        assertEquals(10, log.totalReps());
-        assertEquals(1, log.size());
+        int reps = actualLog.repsFor("Squat");
+
+        assertEquals(expectedReps, reps);
+        assertEquals(expectedLog, actualLog);
     }
 
-    @Test
-    public void testTotalRepsManyExercises() {
-        WorkoutLog log = sampleLog();
+    /*
+     * totalReps test cases.
+     */
 
-        assertEquals(59, log.totalReps());
-        assertEquals(sampleLog(), log);
+    /**
+     * Boundary case: totalReps on an empty log.
+     */
+    @Test
+    public final void testTotalRepsOnEmptyLog() {
+        WorkoutLog actualLog = this.createFromArgsTest();
+        WorkoutLog expectedLog = this.createFromArgsRef();
+
+        int total = actualLog.totalReps();
+
+        assertEquals(0, total);
+        assertEquals(expectedLog, actualLog);
     }
 
-    // mostTrainedExercise
-
+    /**
+     * Boundary case: totalReps on a log with one exercise.
+     */
     @Test
-    public void testMostTrainedOnlyExercise() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 5);
+    public final void testTotalRepsOnLogWithOneExercise() {
+        final int expectedTotal = 10;
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "10");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "10");
 
-        assertEquals("squat", log.mostTrainedExercise());
-        assertEquals(1, log.size());
+        int total = actualLog.totalReps();
+
+        assertEquals(expectedTotal, total);
+        assertEquals(expectedLog, actualLog);
     }
 
+    /**
+     * Regular case: totalReps on a log with many exercises.
+     */
     @Test
-    public void testMostTrainedManyExercises() {
-        WorkoutLog log = sampleLog();
+    public final void testTotalRepsOnLogWithManyExercises() {
+        final int expectedTotal = 59;
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "26", "pull up", "18");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "bench press", "26", "pull up", "18");
 
-        assertEquals("bench press", log.mostTrainedExercise());
-        assertEquals(sampleLog(), log);
+        int total = actualLog.totalReps();
+
+        assertEquals(expectedTotal, total);
+        assertEquals(expectedLog, actualLog);
     }
 
+    /*
+     * mostTrainedExercise test cases.
+     */
+
+    /**
+     * Boundary case: mostTrainedExercise on a log with one exercise.
+     */
     @Test
-    public void testMostTrainedTieReturnsOneOfThem() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 10);
-        log.logSet("bench press", 10);
-        log.logSet("curl", 4);
+    public final void testMostTrainedExerciseOnLogWithOneExercise() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "5");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "5");
 
-        String most = log.mostTrainedExercise();
+        String mostTrained = actualLog.mostTrainedExercise();
 
-        assertEquals(true, most.equals("squat") || most.equals("bench press"));
-        assertEquals(3, log.size());
+        assertEquals("squat", mostTrained);
+        assertEquals(expectedLog, actualLog);
     }
 
-    // combine
-
+    /**
+     * Regular case: mostTrainedExercise on a log with many exercises.
+     */
     @Test
-    public void testCombineNoOverlap() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 15);
-        WorkoutLog other = new WorkoutLog1L();
-        other.logSet("deadlift", 5);
-        WorkoutLog expected = new WorkoutLog1L();
-        expected.logSet("squat", 15);
-        expected.logSet("deadlift", 5);
-        WorkoutLog otherCopy = new WorkoutLog1L();
-        otherCopy.logSet("deadlift", 5);
+    public final void testMostTrainedExerciseOnLogWithManyExercises() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "26", "pull up", "18");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "bench press", "26", "pull up", "18");
 
-        log.combine(other);
+        String mostTrained = actualLog.mostTrainedExercise();
 
-        assertEquals(expected, log);
-        assertEquals(otherCopy, other);
+        assertEquals("bench press", mostTrained);
+        assertEquals(expectedLog, actualLog);
     }
 
+    /**
+     * Challenging case: mostTrainedExercise when two exercises are tied for
+     * the most reps.
+     */
     @Test
-    public void testCombineOverlapAddsReps() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("bench press", 16);
-        log.logSet("squat", 15);
-        WorkoutLog other = new WorkoutLog1L();
-        other.logSet("bench press", 10);
-        WorkoutLog expected = new WorkoutLog1L();
-        expected.logSet("bench press", 26);
-        expected.logSet("squat", 15);
+    public final void testMostTrainedExerciseWithTie() {
+        final int mostReps = 10;
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "10",
+                "bench press", "10", "curl", "4");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "10",
+                "bench press", "10", "curl", "4");
 
-        log.combine(other);
+        String mostTrained = actualLog.mostTrainedExercise();
 
-        assertEquals(expected, log);
-        assertEquals(10, other.repsFor("bench press"));
-        assertEquals(1, other.size());
+        /*
+         * The contract lets either tied exercise be reported, so we check that
+         * the reported exercise has the most reps in the reference log
+         */
+        assertEquals(mostReps, expectedLog.repsFor(mostTrained));
+        assertEquals(expectedLog, actualLog);
     }
 
+    /*
+     * combine test cases.
+     */
+
+    /**
+     * Boundary case: combines two empty logs.
+     */
     @Test
-    public void testCombineIntoEmpty() {
-        WorkoutLog log = new WorkoutLog1L();
-        WorkoutLog other = sampleLog();
+    public final void testCombineBothEmpty() {
+        WorkoutLog actualLog = this.createFromArgsTest();
+        WorkoutLog other = this.createFromArgsTest();
+        WorkoutLog expectedLog = this.createFromArgsRef();
+        WorkoutLog expectedOther = this.createFromArgsRef();
 
-        log.combine(other);
+        actualLog.combine(other);
 
-        assertEquals(sampleLog(), log);
-        assertEquals(sampleLog(), other);
+        assertEquals(expectedLog, actualLog);
+        assertEquals(expectedOther, other);
     }
 
+    /**
+     * Boundary case: combines a log with many exercises into an empty log.
+     */
     @Test
-    public void testCombineWithEmpty() {
-        WorkoutLog log = sampleLog();
-        WorkoutLog other = new WorkoutLog1L();
+    public final void testCombineIntoEmptyLog() {
+        WorkoutLog actualLog = this.createFromArgsTest();
+        WorkoutLog other = this.createFromArgsTest("squat", "15",
+                "bench press", "26");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "bench press", "26");
+        WorkoutLog expectedOther = this.createFromArgsRef("squat", "15",
+                "bench press", "26");
 
-        log.combine(other);
+        actualLog.combine(other);
 
-        assertEquals(sampleLog(), log);
-        assertEquals(0, other.size());
+        assertEquals(expectedLog, actualLog);
+        assertEquals(expectedOther, other);
     }
 
+    /**
+     * Boundary case: combines an empty log into a log with many exercises.
+     */
     @Test
-    public void testCombineWithItselfDoublesReps() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 5);
-        log.logSet("bench press", 8);
-        WorkoutLog expected = new WorkoutLog1L();
-        expected.logSet("squat", 10);
-        expected.logSet("bench press", 16);
+    public final void testCombineWithEmptyOther() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "26");
+        WorkoutLog other = this.createFromArgsTest();
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "bench press", "26");
+        WorkoutLog expectedOther = this.createFromArgsRef();
 
-        log.combine(log);
+        actualLog.combine(other);
 
-        assertEquals(expected, log);
+        assertEquals(expectedLog, actualLog);
+        assertEquals(expectedOther, other);
     }
 
-    // isEmpty
-
+    /**
+     * Regular case: combines two logs that have no exercises in common.
+     */
     @Test
-    public void testIsEmptyTrue() {
-        WorkoutLog log = new WorkoutLog1L();
+    public final void testCombineNoExercisesInCommon() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
+        WorkoutLog other = this.createFromArgsTest("deadlift", "5",
+                "pull up", "18");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "deadlift", "5", "pull up", "18");
+        WorkoutLog expectedOther = this.createFromArgsRef("deadlift", "5",
+                "pull up", "18");
 
-        assertEquals(true, log.isEmpty());
+        actualLog.combine(other);
+
+        assertEquals(expectedLog, actualLog);
+        assertEquals(expectedOther, other);
     }
 
+    /**
+     * Regular case: combines two logs that share an exercise, so its reps are
+     * added together.
+     */
     @Test
-    public void testIsEmptyFalse() {
-        WorkoutLog log = sampleLog();
+    public final void testCombineExerciseInBothAddsReps() {
+        WorkoutLog actualLog = this.createFromArgsTest("bench press", "16",
+                "squat", "15");
+        WorkoutLog other = this.createFromArgsTest("bench press", "10",
+                "pull up", "18");
+        WorkoutLog expectedLog = this.createFromArgsRef("bench press", "26",
+                "squat", "15", "pull up", "18");
+        WorkoutLog expectedOther = this.createFromArgsRef("bench press", "10",
+                "pull up", "18");
 
-        assertEquals(false, log.isEmpty());
-        assertEquals(sampleLog(), log);
+        actualLog.combine(other);
+
+        assertEquals(expectedLog, actualLog);
+        assertEquals(expectedOther, other);
     }
 
-    // toString
-
+    /**
+     * Challenging case: combines a log with itself, which doubles every
+     * exercise's reps.
+     */
     @Test
-    public void testToStringEmpty() {
-        WorkoutLog log = new WorkoutLog1L();
+    public final void testCombineWithItself() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "5",
+                "bench press", "8");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "10",
+                "bench press", "16");
 
-        assertEquals("{}", log.toString());
+        actualLog.combine(actualLog);
+
+        assertEquals(expectedLog, actualLog);
     }
 
-    @Test
-    public void testToStringOneExercise() {
-        WorkoutLog log = new WorkoutLog1L();
-        log.logSet("squat", 15);
+    /*
+     * isEmpty test cases.
+     */
 
-        assertEquals("{squat=15}", log.toString());
-        assertEquals(1, log.size());
+    /**
+     * Boundary case: isEmpty on an empty log.
+     */
+    @Test
+    public final void testIsEmptyOnEmptyLog() {
+        WorkoutLog actualLog = this.createFromArgsTest();
+        WorkoutLog expectedLog = this.createFromArgsRef();
+
+        boolean isEmpty = actualLog.isEmpty();
+
+        assertEquals(true, isEmpty);
+        assertEquals(expectedLog, actualLog);
     }
 
+    /**
+     * Boundary case: isEmpty on a log with one exercise.
+     */
     @Test
-    public void testToStringManyHasEveryExercise() {
-        WorkoutLog log = sampleLog();
+    public final void testIsEmptyOnLogWithOneExercise() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "5");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "5");
 
-        // order isn't guaranteed, so just check each piece is there
-        String result = log.toString();
+        boolean isEmpty = actualLog.isEmpty();
 
-        assertEquals(true, result.startsWith("{") && result.endsWith("}"));
-        assertEquals(true, result.contains("squat=15"));
-        assertEquals(true, result.contains("bench press=26"));
-        assertEquals(true, result.contains("pull up=18"));
-        assertEquals(sampleLog(), log);
+        assertEquals(false, isEmpty);
+        assertEquals(expectedLog, actualLog);
     }
 
-    // equals and hashCode
-
+    /**
+     * Regular case: isEmpty on a log with many exercises.
+     */
     @Test
-    public void testEqualsBothEmpty() {
-        WorkoutLog a = new WorkoutLog1L();
-        WorkoutLog b = new WorkoutLog1L();
+    public final void testIsEmptyOnLogWithManyExercises() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "26", "pull up", "18");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "bench press", "26", "pull up", "18");
 
-        assertEquals(true, a.equals(b));
-        assertEquals(a.hashCode(), b.hashCode());
+        boolean isEmpty = actualLog.isEmpty();
+
+        assertEquals(false, isEmpty);
+        assertEquals(expectedLog, actualLog);
     }
 
-    @Test
-    public void testEqualsSameLoggedDifferently() {
-        WorkoutLog a = new WorkoutLog1L();
-        a.logSet("squat", 5);
-        a.logSet("squat", 10);
-        a.logSet("bench press", 8);
-        WorkoutLog b = new WorkoutLog1L();
-        b.logSet("bench press", 8);
-        b.logSet("squat", 15);
+    /*
+     * toString test cases.
+     */
 
-        assertEquals(true, a.equals(b));
-        assertEquals(a.hashCode(), b.hashCode());
+    /**
+     * Boundary case: toString on an empty log.
+     */
+    @Test
+    public final void testToStringOnEmptyLog() {
+        WorkoutLog actualLog = this.createFromArgsTest();
+        WorkoutLog expectedLog = this.createFromArgsRef();
+
+        String result = actualLog.toString();
+
+        assertEquals("{}", result);
+        assertEquals(expectedLog, actualLog);
     }
 
+    /**
+     * Boundary case: toString on a log with one exercise.
+     */
     @Test
-    public void testEqualsItself() {
-        WorkoutLog log = sampleLog();
+    public final void testToStringOnLogWithOneExercise() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15");
 
-        assertEquals(true, log.equals(log));
+        String result = actualLog.toString();
+
+        assertEquals("{squat=15}", result);
+        assertEquals(expectedLog, actualLog);
     }
 
+    /**
+     * Regular case: toString on a log with two exercises.
+     */
     @Test
-    public void testNotEqualsDifferentReps() {
-        WorkoutLog a = new WorkoutLog1L();
-        a.logSet("squat", 15);
-        WorkoutLog b = new WorkoutLog1L();
-        b.logSet("squat", 14);
+    public final void testToStringOnLogWithTwoExercises() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "26");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
+                "bench press", "26");
 
-        assertNotEquals(a, b);
+        String result = actualLog.toString();
+
+        /*
+         * The order of the exercises is not part of the contract, so either
+         * order is correct
+         */
+        assertEquals(true, result.equals("{squat=15, bench press=26}")
+                || result.equals("{bench press=26, squat=15}"));
+        assertEquals(expectedLog, actualLog);
     }
 
-    @Test
-    public void testNotEqualsDifferentExercise() {
-        WorkoutLog a = new WorkoutLog1L();
-        a.logSet("squat", 15);
-        WorkoutLog b = new WorkoutLog1L();
-        b.logSet("deadlift", 15);
+    /*
+     * equals test cases.
+     */
 
-        assertNotEquals(a, b);
+    /**
+     * Boundary case: two empty logs are equal.
+     */
+    @Test
+    public final void testEqualsBothEmpty() {
+        WorkoutLog actualLog = this.createFromArgsTest();
+        WorkoutLog otherLog = this.createFromArgsRef();
+
+        boolean isEqual = actualLog.equals(otherLog);
+
+        assertEquals(true, isEqual);
     }
 
+    /**
+     * Regular case: logs with the same exercises and reps are equal, even when
+     * the exercises were added in a different order.
+     */
     @Test
-    public void testNotEqualsDifferentSize() {
-        WorkoutLog a = sampleLog();
-        WorkoutLog b = sampleLog();
-        b.logSet("curl", 12);
+    public final void testEqualsSameExercisesDifferentOrder() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "8");
+        WorkoutLog otherLog = this.createFromArgsRef("bench press", "8",
+                "squat", "15");
 
-        assertNotEquals(a, b);
+        boolean isEqual = actualLog.equals(otherLog);
+
+        assertEquals(true, isEqual);
     }
 
+    /**
+     * Regular case: logs with the same exercise but different reps are not
+     * equal.
+     */
     @Test
-    public void testNotEqualsNullOrOtherType() {
-        WorkoutLog log = sampleLog();
+    public final void testEqualsDifferentReps() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
+        WorkoutLog otherLog = this.createFromArgsRef("squat", "14");
 
-        assertEquals(false, log.equals(null));
-        assertEquals(false, log.equals("squat=15"));
+        boolean isEqual = actualLog.equals(otherLog);
+
+        assertEquals(false, isEqual);
+    }
+
+    /**
+     * Regular case: logs with different exercises but the same reps are not
+     * equal.
+     */
+    @Test
+    public final void testEqualsDifferentExercises() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
+        WorkoutLog otherLog = this.createFromArgsRef("deadlift", "15");
+
+        boolean isEqual = actualLog.equals(otherLog);
+
+        assertEquals(false, isEqual);
+    }
+
+    /**
+     * Challenging case: a log is not equal to a bigger log that has all of
+     * its exercises plus one more.
+     */
+    @Test
+    public final void testEqualsDifferentSize() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
+        WorkoutLog otherLog = this.createFromArgsRef("squat", "15", "curl",
+                "12");
+
+        boolean isEqual = actualLog.equals(otherLog);
+
+        assertEquals(false, isEqual);
+    }
+
+    /**
+     * Challenging case: a log is not equal to an object that is not a
+     * {@code WorkoutLog}.
+     */
+    @Test
+    public final void testEqualsNotAWorkoutLog() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
+        WorkoutLog expectedLog = this.createFromArgsRef("squat", "15");
+
+        boolean isEqual = actualLog.equals("{squat=15}");
+
+        assertEquals(false, isEqual);
+        assertEquals(expectedLog, actualLog);
+    }
+
+    /*
+     * hashCode test cases.
+     */
+
+    /**
+     * Boundary case: two empty logs have the same hash code.
+     */
+    @Test
+    public final void testHashCodeBothEmpty() {
+        WorkoutLog actualLog = this.createFromArgsTest();
+        WorkoutLog otherLog = this.createFromArgsRef();
+
+        int hashCode = actualLog.hashCode();
+
+        assertEquals(otherLog.hashCode(), hashCode);
+    }
+
+    /**
+     * Regular case: equal logs built in a different order have the same hash
+     * code.
+     */
+    @Test
+    public final void testHashCodeEqualLogsDifferentOrder() {
+        WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
+                "bench press", "26", "pull up", "18");
+        WorkoutLog otherLog = this.createFromArgsRef("pull up", "18",
+                "squat", "15", "bench press", "26");
+
+        int hashCode = actualLog.hashCode();
+
+        assertEquals(otherLog.hashCode(), hashCode);
+        assertEquals(otherLog, actualLog);
     }
 
 }
