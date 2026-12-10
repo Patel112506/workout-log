@@ -6,11 +6,23 @@ import components.workoutlog.WorkoutLog1L;
 /**
  * Use case 2: a small class that uses two WorkoutLogs as its representation.
  * One log holds my rep goals for the month and the other holds the reps I've
- * actually done, so I can see how close I am to each goal.
+ * actually done, so I can see how close I am to each goal. Using components as
+ * the representation of another class is the same idea as the WholeNumber
+ * example in the Part 6 instructions.
  *
  * @author Alok Patel
  */
 public final class RepGoalTracker {
+
+    /**
+     * Percent value that means a goal is finished.
+     */
+    private static final int FULL_PERCENT = 100;
+
+    /**
+     * Number of characters inside a progress bar.
+     */
+    private static final int BAR_WIDTH = 10;
 
     /**
      * Rep goal for each exercise.
@@ -97,9 +109,7 @@ public final class RepGoalTracker {
      * @requires exercise has a goal
      */
     public int percentDone(String exercise) {
-        int goal = this.goals.repsFor(exercise);
-        int percent = this.repsDone(exercise) * 100 / goal;
-        return Math.min(percent, 100);
+        return this.percentDoneFor(exercise, this.goals.repsFor(exercise));
     }
 
     /**
@@ -123,7 +133,7 @@ public final class RepGoalTracker {
             int percent = this.percentDoneFor(exercise, goal);
             out.println(progressBar(percent) + " " + exercise + ": "
                     + this.repsDone(exercise) + "/" + goal);
-            if (percent == 100) {
+            if (percent == FULL_PERCENT) {
                 goalsMet++;
             }
         }
@@ -143,8 +153,8 @@ public final class RepGoalTracker {
      * @return percent of the goal finished
      */
     private int percentDoneFor(String exercise, int goal) {
-        int percent = this.repsDone(exercise) * 100 / goal;
-        return Math.min(percent, 100);
+        int percent = this.repsDone(exercise) * FULL_PERCENT / goal;
+        return Math.min(percent, FULL_PERCENT);
     }
 
     /**
@@ -155,10 +165,9 @@ public final class RepGoalTracker {
      * @return the progress bar
      */
     private static String progressBar(int percent) {
-        final int width = 10;
-        int filled = percent * width / 100;
+        int filled = percent * BAR_WIDTH / FULL_PERCENT;
         StringBuilder bar = new StringBuilder("[");
-        for (int i = 0; i < width; i++) {
+        for (int i = 0; i < BAR_WIDTH; i++) {
             if (i < filled) {
                 bar.append("#");
             } else {
@@ -177,20 +186,30 @@ public final class RepGoalTracker {
      *            the command line arguments
      */
     public static void main(String[] args) {
+        final int pullUpGoal = 200;
+        final int pushUpGoal = 500;
+        final int squatGoal = 150;
+        final int newSquatGoal = 300;
+        final int upperBodyDays = 10;
+        final int legDays = 6;
+        final int pullUpsPerDay = 12;
+        final int pushUpsPerDay = 25;
+        final int squatsPerDay = 25;
+
         SimpleWriter out = new SimpleWriter1L();
         RepGoalTracker november = new RepGoalTracker();
 
-        november.setGoal("pull up", 200);
-        november.setGoal("push up", 500);
-        november.setGoal("squat", 150);
+        november.setGoal("pull up", pullUpGoal);
+        november.setGoal("push up", pushUpGoal);
+        november.setGoal("squat", squatGoal);
 
         // Two weeks of training
-        for (int day = 0; day < 10; day++) {
-            november.logSet("pull up", 12);
-            november.logSet("push up", 25);
+        for (int day = 0; day < upperBodyDays; day++) {
+            november.logSet("pull up", pullUpsPerDay);
+            november.logSet("push up", pushUpsPerDay);
         }
-        for (int day = 0; day < 6; day++) {
-            november.logSet("squat", 25);
+        for (int day = 0; day < legDays; day++) {
+            november.logSet("squat", squatsPerDay);
         }
 
         out.println("=== November Rep Goals ===");
@@ -200,7 +219,7 @@ public final class RepGoalTracker {
         out.println("Push ups: " + november.percentDone("push up") + "% done");
 
         // Bumping the squat goal after hitting it
-        november.setGoal("squat", 300);
+        november.setGoal("squat", newSquatGoal);
         out.println();
         out.println("New squat goal! " + november.repsLeft("squat")
                 + " reps left.");
