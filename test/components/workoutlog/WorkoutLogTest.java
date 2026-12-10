@@ -1,6 +1,6 @@
 package components.workoutlog;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 
 import org.junit.Test;
 
@@ -8,16 +8,16 @@ import org.junit.Test;
  * JUnit test fixture for the secondary methods and the common methods
  * (toString, equals, hashCode) in {@code WorkoutLogSecondary}, tested through
  * {@code WorkoutLog1L}. Follows the same test fixture pattern as MapTest from
- * Project 3: build a test log and a reference log with createFromArgs, make
- * one method call, then compare with assertEquals.
+ * Project 3: build a test log and a reference log with createFromArgs, make one
+ * method call, then compare with assertEquals.
  *
  * @author Alok Patel
  */
 public class WorkoutLogTest {
 
     /**
-     * Invokes the {@code WorkoutLog1L} constructor for the implementation
-     * under test and returns the result.
+     * Invokes the {@code WorkoutLog1L} constructor for the implementation under
+     * test and returns the result.
      *
      * @return the new log
      * @ensures constructorTest = {}
@@ -39,8 +39,8 @@ public class WorkoutLogTest {
     }
 
     /**
-     * Creates and returns a {@code WorkoutLog} of the implementation under
-     * test type with the given entries.
+     * Creates and returns a {@code WorkoutLog} of the implementation under test
+     * type with the given entries.
      *
      * @param args
      *            the (exercise, reps) pairs for the log, with the reps written
@@ -228,8 +228,8 @@ public class WorkoutLogTest {
     }
 
     /**
-     * Challenging case: mostTrainedExercise when two exercises are tied for
-     * the most reps.
+     * Challenging case: mostTrainedExercise when two exercises are tied for the
+     * most reps.
      */
     @Test
     public final void testMostTrainedExerciseWithTie() {
@@ -275,8 +275,8 @@ public class WorkoutLogTest {
     @Test
     public final void testCombineIntoEmptyLog() {
         WorkoutLog actualLog = this.createFromArgsTest();
-        WorkoutLog other = this.createFromArgsTest("squat", "15",
-                "bench press", "26");
+        WorkoutLog other = this.createFromArgsTest("squat", "15", "bench press",
+                "26");
         WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
                 "bench press", "26");
         WorkoutLog expectedOther = this.createFromArgsRef("squat", "15",
@@ -312,8 +312,8 @@ public class WorkoutLogTest {
     @Test
     public final void testCombineNoExercisesInCommon() {
         WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
-        WorkoutLog other = this.createFromArgsTest("deadlift", "5",
-                "pull up", "18");
+        WorkoutLog other = this.createFromArgsTest("deadlift", "5", "pull up",
+                "18");
         WorkoutLog expectedLog = this.createFromArgsRef("squat", "15",
                 "deadlift", "5", "pull up", "18");
         WorkoutLog expectedOther = this.createFromArgsRef("deadlift", "5",
@@ -525,8 +525,8 @@ public class WorkoutLogTest {
     }
 
     /**
-     * Challenging case: a log is not equal to a bigger log that has all of
-     * its exercises plus one more.
+     * Challenging case: a log is not equal to a bigger log that has all of its
+     * exercises plus one more.
      */
     @Test
     public final void testEqualsDifferentSize() {
@@ -547,8 +547,9 @@ public class WorkoutLogTest {
     public final void testEqualsNotAWorkoutLog() {
         WorkoutLog actualLog = this.createFromArgsTest("squat", "15");
         WorkoutLog expectedLog = this.createFromArgsRef("squat", "15");
+        Object notALog = "{squat=15}";
 
-        boolean isEqual = actualLog.equals("{squat=15}");
+        boolean isEqual = actualLog.equals(notALog);
 
         assertEquals(false, isEqual);
         assertEquals(expectedLog, actualLog);
@@ -579,8 +580,8 @@ public class WorkoutLogTest {
     public final void testHashCodeEqualLogsDifferentOrder() {
         WorkoutLog actualLog = this.createFromArgsTest("squat", "15",
                 "bench press", "26", "pull up", "18");
-        WorkoutLog otherLog = this.createFromArgsRef("pull up", "18",
-                "squat", "15", "bench press", "26");
+        WorkoutLog otherLog = this.createFromArgsRef("pull up", "18", "squat",
+                "15", "bench press", "26");
 
         int hashCode = actualLog.hashCode();
 
