@@ -1,9 +1,15 @@
 package components.workoutlog;
 
 /**
- * Layered implementations of the secondary methods for {@code WorkoutLog},
- * plus the common methods (toString, equals, hashCode). Everything here only
- * uses the kernel methods.
+ * Layered implementations of the secondary methods for {@code WorkoutLog}, plus
+ * the common methods (toString, equals, hashCode). Everything here only uses
+ * the kernel methods.
+ *
+ * <p>
+ * Most methods take every exercise out with removeExercise, save it in a
+ * temporary log made with newInstance, and then put everything back with
+ * transferFrom. This is the same newInstance/transferFrom idea we used to take
+ * apart and put back trees in Project 4
  *
  * @author Alok Patel
  */
@@ -72,8 +78,11 @@ public abstract class WorkoutLogSecondary implements WorkoutLog {
         while (this.size() > 0) {
             String exercise = this.anyExercise();
             int reps = this.removeExercise(exercise);
-            // adding keeps the hash the same no matter what order we go in
-            hash = hash + exercise.hashCode() * 31 + reps;
+            /*
+             * Equal logs have the same exercises and reps, so they get the same
+             * sum, no matter what order anyExercise gives them in
+             */
+            hash = hash + exercise.hashCode() + reps;
             temp.logSet(exercise, reps);
         }
 
