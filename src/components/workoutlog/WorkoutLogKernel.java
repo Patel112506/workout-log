@@ -3,22 +3,15 @@ package components.workoutlog;
 import components.standard.Standard;
 
 /**
- * Kernel interface for WorkoutLog. A workout log keeps track of the total
- * reps done for each exercise.
+ * Kernel interface for WorkoutLog. A workout log keeps track of the total reps
+ * done for each exercise. It is modeled the same way as {@code Map} (a
+ * PARTIAL_FUNCTION, using DOMAIN), like the Map4 convention from Project 3.
  *
- * @mathsubtypes <pre>
- * EXERCISE_ENTRY is (
- *   exercise: string of character,
- *   reps: integer
- *  )
- *  exemplar (e, r)
- *  constraint r > 0
- * </pre>
- * @mathmodel type WorkoutLogKernel is modeled by finite set of EXERCISE_ENTRY
+ * @mathmodel type WorkoutLogKernel is modeled by finite set of (exercise:
+ *            string of character, reps: integer)
  * @constraint <pre>
- * for all e1, e2: EXERCISE_ENTRY
- *     where (e1 is in this and e2 is in this and e1.exercise = e2.exercise)
- *   (e1 = e2)
+ * this is PARTIAL_FUNCTION  and
+ * [every reps value in this is > 0]
  * </pre>
  * @initially <pre>
  * ():
@@ -39,11 +32,9 @@ public interface WorkoutLogKernel extends Standard<WorkoutLog> {
      * @updates this
      * @requires reps > 0
      * @ensures <pre>
-     * if exercise is in DOMAIN(#this) then
-     *   this = (#this \ {(exercise, #reps for exercise)})
-     *          union {(exercise, #reps for exercise + reps)}
-     * else
-     *   this = #this union {(exercise, reps)}
+     * DOMAIN(this) = DOMAIN(#this) union {exercise}  and
+     * [the reps for exercise in this are its reps in #this (0 if it was
+     *  not in #this) plus reps, and every other exercise is unchanged]
      * </pre>
      */
     void logSet(String exercise, int reps);
