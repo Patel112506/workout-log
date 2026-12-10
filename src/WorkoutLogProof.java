@@ -1,9 +1,13 @@
 import java.util.HashMap;
 import java.util.Map;
 
+import components.simplewriter.SimpleWriter;
+import components.simplewriter.SimpleWriter1L;
+
 /**
  * Proof of concept for my WorkoutLog component. It keeps track of the total
- * reps I've done for each exercise.
+ * reps I've done for each exercise. Part 2 asked for one file without the full
+ * OSU discipline, so this uses Java's HashMap directly.
  *
  * @author Alok Patel
  */
@@ -156,40 +160,70 @@ public final class WorkoutLogProof {
     }
 
     /**
+     * Logs one set for each entry of {@code exercises}, using the matching
+     * entry of {@code reps}.
+     *
+     * @param log
+     *            the log to add the sets to
+     * @param exercises
+     *            the exercise for each set
+     * @param reps
+     *            the number of reps for each set
+     * @updates log
+     * @requires <pre>
+     * exercises.length = reps.length  and
+     * [every entry in reps is > 0]
+     * </pre>
+     */
+    private static void logSets(WorkoutLogProof log, String[] exercises,
+            int[] reps) {
+        assert exercises.length == reps.length : ""
+                + "Violation of: exercises.length = reps.length";
+
+        for (int i = 0; i < exercises.length; i++) {
+            log.logSet(exercises[i], reps[i]);
+        }
+    }
+
+    /**
      * Logs two gym days and combines them into a week.
      *
      * @param args
      *            not used
      */
     public static void main(String[] args) {
+        SimpleWriter out = new SimpleWriter1L();
+
+        // Each exercise is one set, with its reps at the same index
+        final String[] mondayExercises = { "squat", "squat", "squat",
+                "bench press", "bench press" };
+        final int[] mondayReps = { 5, 5, 5, 8, 8 };
         WorkoutLogProof monday = new WorkoutLogProof();
-        monday.logSet("squat", 5);
-        monday.logSet("squat", 5);
-        monday.logSet("squat", 5);
-        monday.logSet("bench press", 8);
-        monday.logSet("bench press", 8);
+        logSets(monday, mondayExercises, mondayReps);
 
+        final String[] wednesdayExercises = { "deadlift", "pull up", "pull up",
+                "bench press" };
+        final int[] wednesdayReps = { 5, 10, 8, 10 };
         WorkoutLogProof wednesday = new WorkoutLogProof();
-        wednesday.logSet("deadlift", 5);
-        wednesday.logSet("pull up", 10);
-        wednesday.logSet("pull up", 8);
-        wednesday.logSet("bench press", 10);
+        logSets(wednesday, wednesdayExercises, wednesdayReps);
 
-        System.out.println("Monday: " + monday);
-        System.out.println("Wednesday: " + wednesday);
+        out.println("Monday: " + monday);
+        out.println("Wednesday: " + wednesday);
 
         WorkoutLogProof week = new WorkoutLogProof();
         week.combine(monday);
         week.combine(wednesday);
 
-        System.out.println("This week: " + week);
-        System.out.println("Exercises: " + week.size());
-        System.out.println("Total reps: " + week.totalReps());
-        System.out.println("Most trained: " + week.mostTrainedExercise());
-        System.out.println("Did rows? " + week.hasExercise("barbell row"));
+        out.println("This week: " + week);
+        out.println("Exercises: " + week.size());
+        out.println("Total reps: " + week.totalReps());
+        out.println("Most trained: " + week.mostTrainedExercise());
+        out.println("Did rows? " + week.hasExercise("barbell row"));
 
         int pullUps = week.removeExercise("pull up");
-        System.out.println("Removed pull ups (" + pullUps + " reps): " + week);
+        out.println("Removed pull ups (" + pullUps + " reps): " + week);
+
+        out.close();
     }
 
 }
