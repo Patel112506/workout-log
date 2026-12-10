@@ -310,14 +310,14 @@ Way better, to be honest. In class, we're pretty much always given an interface 
 > Also, did the portfolio project surface any gaps in your own knowledge of
 > software development. If so, what are those gaps and how did you address them?
 
-Yes. The biggest one for me was definitely planning. Figuring out what should go in the kernel vs. the secondary methods was probably the hardest part of the whole project. The kernel has to be small, but it also needs to have enough for you to build everything else on top of it, which was harder than I expected. At first, I didn't even have anyExercise, but then I realized my secondary methods had no way to loop through the log without it. I also originally had repsFor in the kernel before realizing I could just build it using removeExercise and logSet. What helped me the most was throughly planning out each method and asking myself, "Can this be written using just the kernel?" before I start coding it. I also looked back at how components like NaturalNumber and Map for reference, which helped me figure things out quicker.
+Yes. The biggest one for me was definitely planning. Figuring out what should go in the kernel vs. the secondary methods was probably the hardest part of the whole project. The kernel has to be small, but it also needs to have enough for you to build everything else on top of it, which was harder than I expected. At first, I didn't even have anyExercise, but then I realized my secondary methods had no way to loop through the log without it. I also originally had repsFor in the kernel before realizing I could just build it using removeExercise and logSet. What helped me the most was thoroughly planning out each method and asking myself, "Can this be written using just the kernel?" before I start coding it. I also looked back at components like NaturalNumber and Map for reference, which helped me figure things out quicker.
 
 
 > Finally, as a part of completing the portfolio project, to what extent has
 > your perspective of software development changed, if at all? In other words,
 > is software development something you still enjoy? If not, why not?
 
-A little bit, yes. I used to think software development was mostly about writing code and getting it to work, but now I realize how much planning and thinking goes into it before you even start coding. I still really enjoy it, maybe even more now because It's a nice feeling when you build something from scratch and see everything, like the interfaces, abstract classes, kernel methods, and tests, come together.
+A little bit, yes. I used to think software development was mostly about writing code and getting it to work, but now I realize how much planning and thinking goes into it before you even start coding. I still really enjoy it, maybe even more now because it's a nice feeling when you build something from scratch and see everything, like the interfaces, abstract classes, kernel methods, and tests, come together.
 
 
 > One of the challenges of completing the portfolio project is picking up a lot
@@ -333,7 +333,7 @@ On the coding side, I learned how to design my own API, choose a representation,
 > as bullet points that you could put on a resume? Try it below.
 
 - Designed and built a Java workout-tracking component from scratch using a layered kernel/secondary architecture on top of a Map representation
-- Wrote 45 JUnit tests covering kernel, secondary, and common methods (equals, hashCode, toString)
+- Wrote 54 JUnit tests covering kernel, secondary, and common methods (equals, hashCode, toString) using a systematic 0, 1, many test plan
 - Built two demo apps on the component, including a rep goal tracker with progress bars
 - Documented the API with formal contracts and managed development with Git, branches, and pull requests
 
@@ -341,7 +341,7 @@ On the coding side, I learned how to design my own API, choose a representation,
 > In other words, do you now hate the topic you picked? Or, are you even more
 > interested in it? Both outcomes are valuable to your personal development.
 
-Even more into my career I’d say. I’m also really into the gym, and I find a lot of joy in working out and watching my progress build over time. Whenever I look back at where I was a year ago and see how far I’ve come, it honestly puts a smile on my face, and that’s kind of what this component is about too: logging the work so you can see it add up. Building something around a hobby I actually care about made the project way more fun than a random assignment would have been. Career-wise, I want to be an AI engineer, and this project made me a lot more confident in terms of building software on my own.
+Even more interested, I'd say. I’m also really into the gym, and I find a lot of joy in working out and watching my progress build over time. Whenever I look back at where I was a year ago and see how far I’ve come, it honestly puts a smile on my face, and that’s kind of what this component is about too: logging the work so you can see it add up. Building something around a hobby I actually care about made the project way more fun than a random assignment would have been. Career-wise, I want to be an AI engineer, and this project made me a lot more confident in terms of building software on my own.
 
 > Finally, consider the skills you've picked up and your current career
 > trajectory. What are some things you could do to continue on your
