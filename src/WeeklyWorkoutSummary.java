@@ -18,6 +18,32 @@ public final class WeeklyWorkoutSummary {
     }
 
     /**
+     * Logs one set for each entry of {@code exercises}, using the matching
+     * entry of {@code reps}.
+     *
+     * @param log
+     *            the log to add the sets to
+     * @param exercises
+     *            the exercise for each set
+     * @param reps
+     *            the number of reps for each set
+     * @updates log
+     * @requires <pre>
+     * exercises.length = reps.length  and
+     * [every entry in reps is > 0]
+     * </pre>
+     */
+    private static void logSets(WorkoutLog log, String[] exercises,
+            int[] reps) {
+        assert exercises.length == reps.length : ""
+                + "Violation of: exercises.length = reps.length";
+
+        for (int i = 0; i < exercises.length; i++) {
+            log.logSet(exercises[i], reps[i]);
+        }
+    }
+
+    /**
      * Prints a summary of one day's workout.
      *
      * @param out
@@ -29,8 +55,7 @@ public final class WeeklyWorkoutSummary {
      * @updates out.content
      * @requires out.is_open
      */
-    private static void printDay(SimpleWriter out, String day,
-            WorkoutLog log) {
+    private static void printDay(SimpleWriter out, String day, WorkoutLog log) {
         out.println(day + ": " + log + " (" + log.totalReps() + " reps)");
     }
 
@@ -43,33 +68,27 @@ public final class WeeklyWorkoutSummary {
     public static void main(String[] args) {
         SimpleWriter out = new SimpleWriter1L();
 
-        // Push day
+        // Push day: each exercise is one set, with its reps at the same index
+        final String[] mondayExercises = { "bench press", "bench press",
+                "bench press", "shoulder press", "shoulder press",
+                "tricep pushdown", "tricep pushdown" };
+        final int[] mondayReps = { 8, 8, 6, 10, 10, 12, 12 };
         WorkoutLog monday = new WorkoutLog1L();
-        monday.logSet("bench press", 8);
-        monday.logSet("bench press", 8);
-        monday.logSet("bench press", 6);
-        monday.logSet("shoulder press", 10);
-        monday.logSet("shoulder press", 10);
-        monday.logSet("tricep pushdown", 12);
-        monday.logSet("tricep pushdown", 12);
+        logSets(monday, mondayExercises, mondayReps);
 
         // Pull day
+        final String[] wednesdayExercises = { "deadlift", "deadlift", "pull up",
+                "pull up", "barbell row", "bicep curl" };
+        final int[] wednesdayReps = { 5, 5, 10, 8, 10, 12 };
         WorkoutLog wednesday = new WorkoutLog1L();
-        wednesday.logSet("deadlift", 5);
-        wednesday.logSet("deadlift", 5);
-        wednesday.logSet("pull up", 10);
-        wednesday.logSet("pull up", 8);
-        wednesday.logSet("barbell row", 10);
-        wednesday.logSet("bicep curl", 12);
+        logSets(wednesday, wednesdayExercises, wednesdayReps);
 
         // Leg day
+        final String[] fridayExercises = { "squat", "squat", "squat",
+                "leg press", "leg press", "calf raise" };
+        final int[] fridayReps = { 5, 5, 5, 12, 12, 20 };
         WorkoutLog friday = new WorkoutLog1L();
-        friday.logSet("squat", 5);
-        friday.logSet("squat", 5);
-        friday.logSet("squat", 5);
-        friday.logSet("leg press", 12);
-        friday.logSet("leg press", 12);
-        friday.logSet("calf raise", 20);
+        logSets(friday, fridayExercises, fridayReps);
 
         out.println("=== Daily Logs ===");
         printDay(out, "Monday", monday);
@@ -86,8 +105,9 @@ public final class WeeklyWorkoutSummary {
         out.println("=== Weekly Summary ===");
         out.println("Different exercises: " + week.size());
         out.println("Total reps: " + week.totalReps());
-        out.println("Most trained: " + week.mostTrainedExercise() + " ("
-                + week.repsFor(week.mostTrainedExercise()) + " reps)");
+        String mostTrained = week.mostTrainedExercise();
+        out.println("Most trained: " + mostTrained + " ("
+                + week.repsFor(mostTrained) + " reps)");
 
         // Check if I skipped anything I meant to do
         String[] plan = { "bench press", "squat", "deadlift", "lunges" };
