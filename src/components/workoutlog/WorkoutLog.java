@@ -32,8 +32,7 @@ public interface WorkoutLog extends WorkoutLogKernel {
      * @requires |this| > 0
      * @ensures <pre>
      * mostTrainedExercise is in DOMAIN(this)  and
-     * for all (e, r): EXERCISE_ENTRY where ((e, r) is in this)
-     *   (r <= reps for mostTrainedExercise)
+     * [no exercise in this has more reps than mostTrainedExercise]
      * </pre>
      */
     String mostTrainedExercise();
@@ -47,10 +46,9 @@ public interface WorkoutLog extends WorkoutLogKernel {
      * @updates this
      * @ensures <pre>
      * DOMAIN(this) = DOMAIN(#this) union DOMAIN(other)  and
-     * for all e: string of character where (e is in DOMAIN(this))
-     *   (reps for e in this =
-     *      reps for e in #this + reps for e in other)
-     * </pre> (where an exercise that is missing from a log counts as 0 reps)
+     * [the reps for each exercise in this are its reps in #this plus its
+     *  reps in other, where a missing exercise counts as 0 reps]
+     * </pre>
      */
     void combine(WorkoutLog other);
 
