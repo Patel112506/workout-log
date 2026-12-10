@@ -7,15 +7,10 @@ import components.map.Map1L;
  * {@code WorkoutLog} represented as a {@code Map} from exercise name to total
  * reps, with implementations of the kernel and Standard methods.
  *
- * @convention <pre>
- * every value in $this.rep is > 0
- * </pre>
- * @correspondence <pre>
- * this = the set of (exercise, reps) pairs in $this.rep
- * (each key is an exercise and its value is the total reps for it)
- * </pre>
+ * @convention [every value in $this.rep is > 0]
+ * @correspondence this = $this.rep
  *
- * @author Alok
+ * @author Alok Patel
  */
 public class WorkoutLog1L extends WorkoutLogSecondary {
 
@@ -50,6 +45,11 @@ public class WorkoutLog1L extends WorkoutLogSecondary {
      * Standard methods -------------------------------------------------------
      */
 
+    /*
+     * newInstance, clear, and transferFrom follow the same pattern as Map4 from
+     * Project 3 and Set3a from Project 4
+     */
+
     @Override
     public final WorkoutLog newInstance() {
         try {
@@ -72,6 +72,10 @@ public class WorkoutLog1L extends WorkoutLogSecondary {
         assert source instanceof WorkoutLog1L : ""
                 + "Violation of: source is of dynamic type WorkoutLog1L";
 
+        /*
+         * Same pattern as transferFrom in Map4 (Project 3): this cast cannot
+         * fail since the assert above would have stopped execution in that case
+         */
         WorkoutLog1L localSource = (WorkoutLog1L) source;
         this.rep = localSource.rep;
         localSource.createNewRep();
